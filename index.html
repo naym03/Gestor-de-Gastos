@@ -180,24 +180,26 @@ footer{border-top:1px solid var(--line);padding:26px 0 34px;color:var(--mut);fon
   </section>
 
   <section id="instalar">
-    <h2>Instala la app en tu móvil</h2>
-    <p class="sub">Funciona como una app más, con su icono, y también sin conexión.</p>
-    <div class="install">
-      <div class="f">
-        <div class="ic">🤖</div><h3>Android</h3>
-        <p>Selecciona Android para descargar el instalador APK cuando esté publicado.</p>
-        <button class="btn out block platform-choice" type="button" id="chooseAndroid" aria-pressed="false">Android</button>
-      </div>
-      <div class="f">
-        <div class="ic">🍎</div><h3>iPhone</h3>
-        <p>Selecciona iPhone para acceder a la instalación compatible con iOS.</p>
-        <button class="btn out block platform-choice" type="button" id="chooseIphone" aria-pressed="false">iPhone</button>
-      </div>
+    <h2>Instala la app en tu dispositivo</h2>
+    <p class="sub">La instalación está disponible únicamente en móviles y tablets.</p>
+    <div id="deviceBlocked" class="f" hidden>
+      <div class="ic">💻</div><h3>Abre esta página desde tu móvil o tablet</h3>
+      <p>La instalación de Gestor de gastos no está disponible desde ordenadores.</p>
     </div>
-    <div class="cta" style="margin-top:18px">
-      <a class="btn block" id="downloadApp" href="#instalar" aria-disabled="true">Selecciona tu dispositivo</a>
+    <div id="deviceInstall" hidden>
+      <div class="install">
+        <div class="f"><div class="ic">🤖</div><h3>Android</h3>
+          <p>Instala la aplicación en tu móvil o tablet Android.</p>
+          <button class="btn out block platform-choice" type="button" id="chooseAndroid" aria-pressed="false">Android</button>
+        </div>
+        <div class="f"><div class="ic">🍎</div><h3>iPhone / iPad</h3>
+          <p>Instala la aplicación compatible con iOS o iPadOS.</p>
+          <button class="btn out block platform-choice" type="button" id="chooseIphone" aria-pressed="false">iPhone / iPad</button>
+        </div>
+      </div>
+      <div class="cta" style="margin-top:18px"><a class="btn block" id="downloadApp" href="#instalar" aria-disabled="true">Preparando instalación…</a></div>
     </div>
-    <p class="note" id="appNote" role="status">Elige Android o iPhone para ver la opción de instalación disponible.</p>
+    <p class="note" id="appNote" role="status">Comprueba el dispositivo para mostrar la instalación compatible.</p>
   </section>
 
   <section>
@@ -253,22 +255,32 @@ function draw() {
 }
 draw();
 
-/* Enlaces a la app y selector de instalador */
+/* Instalación limitada a teléfonos y tablets */
 const appHref = /^https:\/\//.test(SITE.appUrl) ? SITE.appUrl : "";
 ["tryApp", "thanksApp"].forEach(id => {
   const a = document.getElementById(id);
-  if (appHref) { a.href = appHref; a.target = "_blank"; a.rel = "noopener"; }
+  if (a && appHref) { a.href = appHref; a.target = "_blank"; a.rel = "noopener"; }
 });
 const downloadBtn = $("#downloadApp");
 const appNote = $("#appNote");
+const deviceBlocked = $("#deviceBlocked");
+const deviceInstall = $("#deviceInstall");
+function detectDevice() {
+  const ua = navigator.userAgent || "";
+  const touchMac = /Macintosh/i.test(ua) && navigator.maxTouchPoints > 1;
+  const android = /Android/i.test(ua);
+  const ios = /iPhone|iPad|iPod/i.test(ua) || touchMac;
+  return {mobileOrTablet: android || ios, android, ios};
+}
 function selectPlatform(platform) {
   const android = platform === "android";
   $("#chooseAndroid").setAttribute("aria-pressed", String(android));
   $("#chooseIphone").setAttribute("aria-pressed", String(!android));
   const fileUrl = android ? SITE.androidApkUrl : SITE.iphoneIpaUrl;
-  const validUrl = /^https:\/\//.test(fileUrl);
+  const validUrl = /^https:\/\//.test(fileUrl || "");
   downloadBtn.removeAttribute("download");
   downloadBtn.removeAttribute("target");
+  downloadBtn.removeAttribute("rel");
   downloadBtn.href = "#instalar";
   downloadBtn.setAttribute("aria-disabled", String(!validUrl));
   if (validUrl) {
@@ -276,34 +288,41 @@ function selectPlatform(platform) {
     downloadBtn.href = fileUrl;
     downloadBtn.setAttribute("download", "");
     appNote.textContent = android
-      ? "Se descargará el APK de Android."
-      : "Se abrirá la descarga del IPA. Recuerda que iOS exige que esté firmado y distribuido mediante un método admitido por Apple.";
+      ? "Descarga el APK y autoriza su instalación en Android."
+      : "El IPA debe estar firmado y distribuido mediante un método admitido por Apple.";
   } else if (android) {
     downloadBtn.textContent = "APK próximamente";
-    appNote.textContent = "Todavía no hay una URL de APK configurada. Publica el archivo APK real y añade su dirección en SITE.androidApkUrl.";
+    appNote.textContent = "Aún falta generar y publicar el APK real.";
   } else {
-    downloadBtn.textContent = "Instalar en iPhone";
+    downloadBtn.textContent = "Instalar en iPhone / iPad";
     if (appHref) {
+      downloadBtn.textContent = "Abrir instalación web";
       downloadBtn.href = appHref;
-      downloadBtn.removeAttribute("aria-disabled");
       downloadBtn.setAttribute("aria-disabled", "false");
-      downloadBtn.removeAttribute("download");
       downloadBtn.setAttribute("target", "_blank");
       downloadBtn.setAttribute("rel", "noopener");
-      appNote.textContent = "En iPhone, abre la app en Safari, pulsa Compartir y selecciona «Añadir a pantalla de inicio». Para ofrecer un IPA, primero debe generarse, firmarse y distribuirse mediante Apple.";
+      appNote.textContent = "En Safari, pulsa Compartir y después «Añadir a pantalla de inicio». Para instalar un IPA nativo se necesita firma y distribución de Apple.";
     } else {
-      downloadBtn.textContent = "iPhone próximamente";
-      appNote.textContent = "Configura primero SITE.appUrl para ofrecer la instalación web en iPhone. Un HTML no se puede descargar como IPA cambiándole la extensión.";
+      downloadBtn.textContent = "Instalación próximamente";
+      appNote.textContent = "Configura la dirección HTTPS de la aplicación web. La instalación nativa IPA requiere firma y distribución de Apple.";
     }
   }
 }
-$("#chooseAndroid").addEventListener("click", () => selectPlatform("android"));
-$("#chooseIphone").addEventListener("click", () => selectPlatform("iphone"));
-if (appHref) {
-  const a = $("#openApp");
-  if (a) { a.href = appHref; a.target = "_blank"; a.rel = "noopener"; }
+const device = detectDevice();
+downloadBtn.addEventListener("click", e => {
+  if (!device.mobileOrTablet || downloadBtn.getAttribute("aria-disabled") === "true") e.preventDefault();
+});
+if (!device.mobileOrTablet) {
+  deviceBlocked.hidden = false;
+  deviceInstall.hidden = true;
+  appNote.textContent = "Estás usando un ordenador. Abre esta página desde un móvil o una tablet para instalar la app.";
+} else {
+  deviceBlocked.hidden = true;
+  deviceInstall.hidden = false;
+  selectPlatform(device.android ? "android" : "iphone");
+  $("#chooseAndroid").addEventListener("click", () => selectPlatform("android"));
+  $("#chooseIphone").addEventListener("click", () => selectPlatform("iphone"));
 }
-if (!appHref) appNote.textContent = "Elige Android o iPhone para ver las opciones de instalación.";
 if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(SITE.support)) { const a = document.createElement("a"); a.href = "mailto:" + SITE.support; a.textContent = SITE.support; a.style.color = "inherit"; $("#contact").append("Contacto: ", a); }
 
 /* Si vienes desde la app para comprar */
