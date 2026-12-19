@@ -85,7 +85,7 @@ tr:last-child td{border-bottom:0}td:not(:first-child),th:not(:first-child){text-
 details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:2px 18px;margin-bottom:10px}
 summary{padding:14px 0;font-weight:700;cursor:pointer}
 details p{margin:0 0 14px;color:var(--mut)}
-.install{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.install{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.platform-choice[aria-pressed="true"]{background:var(--teal);color:#fff;border-color:var(--teal)}#downloadApp[aria-disabled="true"]{opacity:.55;pointer-events:none}
 footer{border-top:1px solid var(--line);padding:26px 0 34px;color:var(--mut);font-size:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 </style>
 </head>
@@ -126,7 +126,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 34px;color:var(--mut);fon
       <div class="f"><div class="ic">⇄</div><h3>Traspasos</h3><p>Mueve dinero entre tus cuentas, incluso de monedas distintas.</p></div>
       <div class="f"><div class="ic">🌍</div><h3>Conversor de monedas</h3><p>Euro, dólar, peso mexicano, argentino, colombiano y muchas más.</p></div>
       <div class="f"><div class="ic">📒</div><h3>Diario mensual</h3><p>Todos tus movimientos día a día, mes por mes.</p></div>
-      <div class="f"><div class="ic">🔒</div><h3>Tus datos son tuyos</h3><p>Se guardan en tu dispositivo, con copia de seguridad cuando quieras.</p></div>
+      <div class="f"><div class="ic">🔒</div><h3>Tus datos son tuyos</h3><p>Se guardan en tu dispositivo, guardados en tu dispositivo.</p></div>
     </div>
   </section>
 
@@ -141,9 +141,9 @@ footer{border-top:1px solid var(--line);padding:26px 0 34px;color:var(--mut);fon
         <ul>
           <li class="no">Con anuncios</li>
           <li>Hasta 1.500 € entre banco y monedero</li>
-          <li>Cuentas y monedas ilimitadas</li>
+          <li>Hasta 2 cuentas</li><li>1 moneda (EUR)</li>
           <li>Traspasos y conversor</li>
-          <li>Diario, plan del mes y copia de seguridad</li>
+          <li>Diario y plan del mes</li>
         </ul>
         <a class="btn out block" href="#instalar">Empezar gratis</a>
       </div>
@@ -159,10 +159,11 @@ footer{border-top:1px solid var(--line);padding:26px 0 34px;color:var(--mut);fon
       <tbody>
         <tr><td>Anuncios</td><td class="n">Sí</td><td class="y">No</td></tr>
         <tr><td>Dinero en banco y monedero</td><td>Hasta 1.500 €</td><td class="y">Ilimitado</td></tr>
-        <tr><td>Cuentas y monedas</td><td class="y">Ilimitadas</td><td class="y">Ilimitadas</td></tr>
+        <tr><td>Cuentas</td><td>Hasta 2</td><td class="y">Ilimitadas</td></tr>
+        <tr><td>Monedas</td><td>1 (EUR)</td><td class="y">Ilimitadas</td></tr>
         <tr><td>Traspasos y conversor</td><td class="y">✓</td><td class="y">✓</td></tr>
         <tr><td>Diario y plan del mes</td><td class="y">✓</td><td class="y">✓</td></tr>
-        <tr><td>Copia de seguridad</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Copia de seguridad</td><td class="n">–</td><td class="y">✓</td></tr>
         <tr><td>Exportar a Excel (CSV)</td><td class="n">–</td><td class="y">✓</td></tr>
       </tbody>
     </table></div>
@@ -182,11 +183,21 @@ footer{border-top:1px solid var(--line);padding:26px 0 34px;color:var(--mut);fon
     <h2>Instala la app en tu móvil</h2>
     <p class="sub">Funciona como una app más, con su icono, y también sin conexión.</p>
     <div class="install">
-      <div class="f"><div class="ic">🤖</div><h3>Android</h3><p>Abre la app en Chrome, pulsa los tres puntos y elige «Instalar aplicación».</p></div>
-      <div class="f"><div class="ic">🍎</div><h3>iPhone</h3><p>Ábrela en Safari, pulsa Compartir y elige «Añadir a pantalla de inicio».</p></div>
+      <div class="f">
+        <div class="ic">🤖</div><h3>Android</h3>
+        <p>Selecciona Android para descargar el instalador APK cuando esté publicado.</p>
+        <button class="btn out block platform-choice" type="button" id="chooseAndroid" aria-pressed="false">Android</button>
+      </div>
+      <div class="f">
+        <div class="ic">🍎</div><h3>iPhone</h3>
+        <p>Selecciona iPhone para acceder a la instalación compatible con iOS.</p>
+        <button class="btn out block platform-choice" type="button" id="chooseIphone" aria-pressed="false">iPhone</button>
+      </div>
     </div>
-    <div class="cta" style="margin-top:18px"><a class="btn" id="openApp" href="#instalar">Abrir la app</a></div>
-    <p class="note" id="appNote"></p>
+    <div class="cta" style="margin-top:18px">
+      <a class="btn block" id="downloadApp" href="#instalar" aria-disabled="true">Selecciona tu dispositivo</a>
+    </div>
+    <p class="note" id="appNote" role="status">Elige Android o iPhone para ver la opción de instalación disponible.</p>
   </section>
 
   <section>
@@ -204,8 +215,10 @@ footer{border-top:1px solid var(--line);padding:26px 0 34px;color:var(--mut);fon
 <script>
 /* ---------- Configuración: rellena estas direcciones ---------- */
 const SITE = {
-  appUrl: "",      /* dirección donde está alojada la app, p. ej. "https://tuweb.com/app/" */
-  support: ""      /* correo de contacto, p. ej. "hola@tuweb.com" */
+  appUrl: "",      /* dirección HTTPS de la app web/PWA */
+  androidApkUrl: "", /* URL HTTPS del APK real, por ejemplo https://tuweb.com/descargas/gestordegastos.apk */
+  iphoneIpaUrl: "",  /* URL HTTPS de un IPA real, firmado y distribuido correctamente por Apple */
+  support: ""      /* correo de contacto */
 };
 /* Enlaces de pago del plan Pro (Stripe, PayPal, Gumroad…). En Stripe, pon como página de éxito: https://tuweb.com/#gracias */
 const PAY = {m: "", y: "", l: ""};
@@ -234,16 +247,63 @@ function draw() {
     const h = buyHref(p);
     return `<div class="plan ${p === "y" ? "best" : ""}">${ribbon[p]}<h3>Pro ${PERIODS[p].name.toLowerCase()}</h3>
       <div class="price">${eur(PRICE_N[p])}<small>${PERIODS[p].per}</small></div><div class="note" style="margin:0">${notes[p]}</div>
-      <ul><li>Todo lo del plan Gratis</li><li><b>Sin anuncios</b></li><li>Dinero ilimitado en banco y monedero</li><li>Exportar tus movimientos a Excel (CSV)</li></ul>
+      <ul><li>Todo lo del plan Gratis</li><li>Cuentas y monedas ilimitadas</li><li>Copia de seguridad</li><li><b>Sin anuncios</b></li><li>Dinero ilimitado en banco y monedero</li><li>Exportar tus movimientos a Excel (CSV)</li></ul>
       ${h ? `<a class="btn ${p === "y" ? "gold" : ""} block" href="${h}" rel="noopener">Comprar · ${eur(PRICE_N[p])}</a>` : `<button class="btn out block" disabled>Enlace de pago próximamente</button>`}</div>`;
   }).join("");
 }
 draw();
 
-/* Enlaces a la app */
+/* Enlaces a la app y selector de instalador */
 const appHref = /^https:\/\//.test(SITE.appUrl) ? SITE.appUrl : "";
-["tryApp", "openApp", "thanksApp"].forEach(id => { if (appHref) { const a = document.getElementById(id); a.href = appHref; a.target = "_blank"; a.rel = "noopener"; } });
-if (!appHref) $("#appNote").textContent = "Muy pronto: aquí aparecerá el acceso directo a la app.";
+["tryApp", "thanksApp"].forEach(id => {
+  const a = document.getElementById(id);
+  if (appHref) { a.href = appHref; a.target = "_blank"; a.rel = "noopener"; }
+});
+const downloadBtn = $("#downloadApp");
+const appNote = $("#appNote");
+function selectPlatform(platform) {
+  const android = platform === "android";
+  $("#chooseAndroid").setAttribute("aria-pressed", String(android));
+  $("#chooseIphone").setAttribute("aria-pressed", String(!android));
+  const fileUrl = android ? SITE.androidApkUrl : SITE.iphoneIpaUrl;
+  const validUrl = /^https:\/\//.test(fileUrl);
+  downloadBtn.removeAttribute("download");
+  downloadBtn.removeAttribute("target");
+  downloadBtn.href = "#instalar";
+  downloadBtn.setAttribute("aria-disabled", String(!validUrl));
+  if (validUrl) {
+    downloadBtn.textContent = "Descargar";
+    downloadBtn.href = fileUrl;
+    downloadBtn.setAttribute("download", "");
+    appNote.textContent = android
+      ? "Se descargará el APK de Android."
+      : "Se abrirá la descarga del IPA. Recuerda que iOS exige que esté firmado y distribuido mediante un método admitido por Apple.";
+  } else if (android) {
+    downloadBtn.textContent = "APK próximamente";
+    appNote.textContent = "Todavía no hay una URL de APK configurada. Publica el archivo APK real y añade su dirección en SITE.androidApkUrl.";
+  } else {
+    downloadBtn.textContent = "Instalar en iPhone";
+    if (appHref) {
+      downloadBtn.href = appHref;
+      downloadBtn.removeAttribute("aria-disabled");
+      downloadBtn.setAttribute("aria-disabled", "false");
+      downloadBtn.removeAttribute("download");
+      downloadBtn.setAttribute("target", "_blank");
+      downloadBtn.setAttribute("rel", "noopener");
+      appNote.textContent = "En iPhone, abre la app en Safari, pulsa Compartir y selecciona «Añadir a pantalla de inicio». Para ofrecer un IPA, primero debe generarse, firmarse y distribuirse mediante Apple.";
+    } else {
+      downloadBtn.textContent = "iPhone próximamente";
+      appNote.textContent = "Configura primero SITE.appUrl para ofrecer la instalación web en iPhone. Un HTML no se puede descargar como IPA cambiándole la extensión.";
+    }
+  }
+}
+$("#chooseAndroid").addEventListener("click", () => selectPlatform("android"));
+$("#chooseIphone").addEventListener("click", () => selectPlatform("iphone"));
+if (appHref) {
+  const a = $("#openApp");
+  if (a) { a.href = appHref; a.target = "_blank"; a.rel = "noopener"; }
+}
+if (!appHref) appNote.textContent = "Elige Android o iPhone para ver las opciones de instalación.";
 if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(SITE.support)) { const a = document.createElement("a"); a.href = "mailto:" + SITE.support; a.textContent = SITE.support; a.style.color = "inherit"; $("#contact").append("Contacto: ", a); }
 
 /* Si vienes desde la app para comprar */
